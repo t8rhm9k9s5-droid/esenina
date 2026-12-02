@@ -42,6 +42,31 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 #info h3{margin:8px 0 4px;font-size:14px}
 #info ul{margin:0;padding-left:18px}
 </style>
+<style id="varskie-menu">
+/* 02.12.2026: нижнее меню в стиле «Варских» (тёмное стекло) */
+#bar,#docsBar{
+  background:rgba(30,32,40,.62);
+  -webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.05);
+  backdrop-filter:blur(22px) saturate(190%) brightness(1.05);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:28px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.08),0 0 0 .5px rgba(0,0,0,.35),0 14px 40px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3);
+  color:#e6edef;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+}
+#bar .sep,#docsBar .sep{background:rgba(255,255,255,.14)}
+#bar button,#docsBar button,#legs button,#rooms button{
+  border-radius:20px;
+  gap:4px;
+  font:500 11.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+  color:#e6edef;
+  text-shadow:none;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s;
+}
+#bar button:active,#docsBar button:active,#legs button:active,#rooms button:active{transform:scale(.94)}
+#bar button svg,#docsBar button svg{width:24px;height:24px;stroke-width:1.7}
+#bar button.on,#docsBar button.on,#legs button.on,#rooms button.on{background:rgba(255,255,255,.2);color:#ff9f0a}
+</style>
 </head>
 <body>
 <div id="c"></div>
