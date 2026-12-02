@@ -23,6 +23,7 @@
 "icon-512.png",
 "index.html",
 "manifest.webmanifest",
+"real3d.js",
 "sw.js",
 "three.min.js",
 "version.json"

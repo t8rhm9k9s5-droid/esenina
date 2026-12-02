@@ -72,9 +72,16 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 <div id="c"></div>
 <div id="scrollfix" aria-hidden="true" style="height:calc(100vh + 1px);pointer-events:none"></div>
 <div id="info">
-<h3 style="margin-top:0">Есенина · версия 1.3.5</h3>
+<h3 style="margin-top:0">Есенина · версия 1.4.0</h3>
 <p id="diag" style="margin:0 0 6px;color:#777;font-size:12px"></p>
 <p style="margin:0 0 6px;color:#555">Нумерация: 1.x.0 — новый этап, 1.0.x — исправления внутри этапа.</p>
+<h3>1.4.0 · 03.12.2026 — графика как в жизни</h3>
+<ul>
+<li>Один принцип графики с «Домом» и «Берёзовой рощей»: цвета в линейном свете, белые стены не «светятся», мягкий свет комнаты вместо плоской заливки</li>
+<li>Затенение в углах, на стыках и под мебелью; тонкий рельеф и износ поверхностей</li>
+<li>Качество Low / Medium / High выбирается само по телефону и снижается, если кадры не успевают (вручную — ?q=low|medium|high|auto в адресе)</li>
+<li>Кадр рисуется только при движении: в покое телефон не греется и не тратит батарею</li>
+</ul>
 <h3>1.3.5 · 17.11.2026 — исправления</h3>
 <ul>
 <li>Приложение с экрана «Домой» сразу сохраняет модель и все документы (все листы) — открываются без интернета и без ожидания; в «Справке» видно, сколько документов сохранено</li>
@@ -179,8 +186,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 </div>
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
+<script src="real3d.js"></script>
 <script>
-const APP_VERSION='1.3.5';
+const APP_VERSION='1.4.0';
 // ---------- ДОКУМЕНТЫ (2D) ----------
 // сюда добавляются новые документы: {t:'Название', src:'docs/файл.png'} — каждый станет вкладкой
 const DOC_IC={"plan": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"1.5\"/><path d=\"M4 11h8v9M12 4v4M16 11h4\"/></svg>", "before": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 12a8 8 0 1 0 2.3-5.6L4 9\"/><path d=\"M4 4v5h5M12 8v4l3 2\"/></svg>", "walls": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v12H3zM3 12h18M9 6v6M15 12v6M6 12v6M18 6v6M12 6v6\"/></svg>", "floor": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9l9-5 9 5-9 5z\"/><path d=\"M3 9v6l9 5 9-5V9\"/></svg>", "gas": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z\"/></svg>", "pass": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/><path d=\"M9 18h6\"/></svg>"};
@@ -207,13 +215,17 @@ function fitScreen(){const app=navigator.standalone===true||!matchMedia('(displa
  const gap=Math.max(0,sh-innerHeight);document.documentElement.style.setProperty('--gap',gap+'px');}
 fitScreen();
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(REAL3D.dpr(devicePixelRatio));                 // 1.4.0: плотность пикселей по пресету Low/Medium/High
 const VW=()=>wrap.clientWidth||innerWidth, VH=()=>wrap.clientHeight||innerHeight;
 renderer.setSize(VW(),VH());
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.autoUpdate=false;                                  // 1.4.0: тени пересчитываются, только когда меняется свет
 renderer.localClippingEnabled=true;
 wrap.appendChild(renderer.domElement);
+let need=3;const kick=n=>{need=Math.max(need,n||3);};
+['pointerdown','pointermove','pointerup','wheel','keydown','click','input','change'].forEach(t=>addEventListener(t,()=>kick(90),{capture:true,passive:true}));
+addEventListener('resize',()=>kick(10));document.addEventListener('visibilitychange',()=>kick(10));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9e7e2);
 const camera=new THREE.PerspectiveCamera(45,VW()/VH(),0.05,200);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
@@ -603,7 +615,7 @@ glowM.visible=false;
 // ---------- LIGHTING ----------
 const hemi=new THREE.HemisphereLight(0xffffff,0xb8b0a0,0.8);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff6e8,0.55);sun.position.set(CX-4,14,CZ-9);sun.target.position.set(CX,0,CZ);scene.add(sun.target);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-8;sc.right=8;sc.top=8;sc.bottom=-8;sc.near=1;sc.far=40;sun.shadow.bias=-0.0006;scene.add(sun);
+sun.castShadow=true;sun.shadow.mapSize.set(REAL3D.shadowSize(renderer),REAL3D.shadowSize(renderer));const sc=sun.shadow.camera;sc.left=-8;sc.right=8;sc.top=8;sc.bottom=-8;sc.near=1;sc.far=40;sun.shadow.bias=-0.0006;scene.add(sun);
 const night=[];
 [[1422,1748],[4531,2061],[4531,6184],[7959,1750],[586,8391],[1758,9564],[7600,7300],[6958,5200],[1100,4900]].forEach(([x,z])=>{const l=new THREE.PointLight(0xffd9a0,0,6,2);l.position.set(x/1000,2.2,z/1000);scene.add(l);night.push(l);});
 
@@ -655,7 +667,15 @@ const ROOMS=[['Вся квартира',null],['Гостиная',[4531,1800]],[
   const x=c[0]/1000,z=c[1]/1000;camTo(x+2.6,5.2,z+4.2,x,0.6,z);};box.appendChild(b);});})();
 camera.position.set(CX-6.5,10.5,CZ+10.5);controls.target.set(CX,0.4,CZ);controls.update();
 applyCut();
-function setNight(on){hemi.intensity=on?0.28:0.8;sun.intensity=on?0.0:0.55;night.forEach(l=>l.intensity=on?1.2:0);glowM.visible=on;mat.lamp.emissiveIntensity=on?2.2:0.6;scene.background.set(on?0x2a2b30:0xe9e7e2);}
+function setNight(on){hemi.intensity=on?0.07:0.18;sun.intensity=on?0.0:1.6;sun.castShadow=!on;renderer.shadowMap.needsUpdate=true;ENVK=on?0.32:0.85;envMats.forEach(m=>m.envMapIntensity=ENVK*(m.userData.envK||1));kick();night.forEach(l=>l.intensity=on?1.7:0);glowM.visible=on;mat.lamp.emissiveIntensity=on?2.2:0.6;scene.background.set(on?0x2a2b30:0xe9e7e2);}
+// 1.4.0 (02.12.2026): общий принцип графики с «Домом» и «Рощей» (real3d.js): цвета в линейном свете, предел яркости белого,
+// тонкий рельеф и износ поверхностей, мягкий свет комнаты вместо плоской заливки, затенение в углах, отрисовка только по движению
+let ENVK=0.32;const envMats=[];
+scene.environment=REAL3D.roomEnv(renderer);
+REAL3D.tune(scene,{srgb:true,white:0.78,skip:m=>m===glowM});
+scene.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isMeshStandardMaterial&&!envMats.includes(m)){m.userData.envK=m.metalness>0.5?1.6:(m.roughness<0.35?1.3:1);envMats.push(m);}});});
+const ao=REAL3D.ao(renderer,scene,camera,{radius:0.32,intensity:1.1,maxDist:22,request:()=>kick()});
+REAL3D.onChange(p=>{renderer.setPixelRatio(REAL3D.dpr(devicePixelRatio));renderer.setSize(VW(),VH());if(REAL3D.applyShadow(sun,renderer))renderer.shadowMap.needsUpdate=true;kick();});
 setNight(true); // интерьер светлый — всегда вечерний режим
 const $=id=>document.getElementById(id);
 const closePops=except=>{['legs','rooms','info'].forEach(p=>{if(p!==except){$(p).classList.remove('show');}});$('bLegs').classList.toggle('on',$('legs').classList.contains('show'));$('bRooms').classList.toggle('on',$('rooms').classList.contains('show'));$('bInfo').classList.toggle('on',$('info').classList.contains('show'));};
@@ -696,7 +716,9 @@ addEventListener('resize',fitScreen);const onRes=()=>{camera.aspect=VW()/VH();ca
  view.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY);},{passive:false});
  addEventListener('resize',()=>{if(box.classList.contains('show'))fitDoc();});
 })();
-(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);})();
+// 1.4.0: кадр рисуется, только когда что-то меняется (жест, плавный пролёт камеры, кнопки) — телефон не греется в покое
+(function loop(now){requestAnimationFrame(loop);const moving=controls.update();if(moving)need=Math.max(need,2);
+ if(need<=0||document.hidden)return;need--;renderer.render(scene,camera);ao.render(now);REAL3D.frame(now);})(performance.now());
 </script>
 </body>
 </html>
