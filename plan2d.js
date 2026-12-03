@@ -130,4 +130,7 @@
   }
   window.EseninaPlan = {show(on) { title(); if (!root) make(); shown = !!on; root.classList.toggle('on', shown); if (shown) fit(); }};
   if (document.readyState !== 'loading') title(); else addEventListener('DOMContentLoaded', title);
+  // вход — с плана сверху, как у Варских и Рощи (3D — кнопкой «3D»)
+  function start() { const b = document.getElementById('bTop'); if (b && !shown) b.click(); }
+  if (document.readyState === 'complete') setTimeout(start, 200); else addEventListener('load', () => setTimeout(start, 200));
 })();
