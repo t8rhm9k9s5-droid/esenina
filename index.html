@@ -84,9 +84,14 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 <div id="c"></div>
 <div id="scrollfix" aria-hidden="true" style="height:calc(100vh + 1px);pointer-events:none"></div>
 <div id="info">
-<h3 style="margin-top:0">Есенина · версия 1.5.0</h3>
+<h3 style="margin-top:0">Есенина · версия 1.5.1</h3>
 <p id="diag" style="margin:0 0 6px;color:#777;font-size:12px"></p>
 <p style="margin:0 0 6px;color:#555">Нумерация: 1.x.0 — новый этап, 1.0.x — исправления внутри этапа.</p>
+<h3>1.5.1 · 03.12.2026 — вход с плана; обновление приходит сразу</h3>
+<ul>
+<li>Сайт открывается с плана квартиры сверху, как «Варские» и «Берёзовая роща»</li>
+<li>Новая версия приходит на телефон сразу, без старых файлов из памяти</li>
+</ul>
 <h3>1.5.0 · 03.12.2026 — план квартиры сверху</h3>
 <ul>
 <li>«План» — квартира сверху в светлом архитектурном виде, как план «Берёзовой рощи»: тёмные стены, плитка и ламинат, мебель, двери, окна, подписи комнат с площадью</li>
@@ -208,7 +213,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 <script src="real3d.js"></script>
 <script defer src="plan2d.js"></script>
 <script>
-const APP_VERSION='1.5.0';
+const APP_VERSION='1.5.1';
 // ---------- ДОКУМЕНТЫ (2D) ----------
 // сюда добавляются новые документы: {t:'Название', src:'docs/файл.png'} — каждый станет вкладкой
 const DOC_IC={"plan": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"1.5\"/><path d=\"M4 11h8v9M12 4v4M16 11h4\"/></svg>", "before": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 12a8 8 0 1 0 2.3-5.6L4 9\"/><path d=\"M4 4v5h5M12 8v4l3 2\"/></svg>", "walls": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v12H3zM3 12h18M9 6v6M15 12v6M6 12v6M18 6v6M12 6v6\"/></svg>", "floor": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9l9-5 9 5-9 5z\"/><path d=\"M3 9v6l9 5 9-5V9\"/></svg>", "gas": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z\"/></svg>", "pass": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/><path d=\"M9 18h6\"/></svg>"};
