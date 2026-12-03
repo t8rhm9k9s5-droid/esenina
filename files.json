@@ -23,6 +23,7 @@
 "icon-512.png",
 "index.html",
 "manifest.webmanifest",
+"plan2d.js",
 "real3d.js",
 "sw.js",
 "three.min.js",

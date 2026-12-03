@@ -67,14 +67,32 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 #bar button svg,#docsBar button svg{width:24px;height:24px;stroke-width:1.7}
 #bar button.on,#docsBar button.on,#legs button.on,#rooms button.on{background:rgba(255,255,255,.2);color:#ff9f0a}
 </style>
+<style id="me-ui">/* 1.5.0 (03.12.2026): единый стиль сайтов me — нижняя панель «светлое стекло», как в «Варских»; иконки свои */
+#bar{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;height:64px;padding:0 6px!important;gap:0!important;border-radius:32px!important;max-width:440px!important;background:rgba(255,255,255,.46)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.32),0 0 0 .5px rgba(20,30,40,.08),0 12px 36px rgba(18,28,38,.18),0 2px 6px rgba(18,28,38,.08)!important;-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important;backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important}
+#docsBar{border-radius:32px!important;background:rgba(255,255,255,.46)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.32),0 0 0 .5px rgba(20,30,40,.08),0 12px 36px rgba(18,28,38,.18),0 2px 6px rgba(18,28,38,.08)!important;-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important;backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important}
+#bar .sep{display:none}
+#bar button,#more button,#docsBar button{height:54px!important;border-radius:26px!important;color:#1d1d1f!important;text-shadow:none!important;font:500 11.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif!important;gap:4px!important;grid-row:auto!important;grid-column:auto!important}
+#bar button svg,#more button svg,#docsBar button svg{width:24px!important;height:24px!important;filter:none!important;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#more button{display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent;border:0;padding:2px}
+#bar button.on,#more button.on,#docsBar button.on{background:rgba(255,255,255,.86)!important;color:#e8590c!important}
+#legs,#rooms,#more{border-radius:26px!important;bottom:calc(var(--dock-b,18px) + 74px)!important;max-width:440px;margin:0 auto;background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.32),0 0 0 .5px rgba(20,30,40,.08),0 12px 36px rgba(18,28,38,.18),0 2px 6px rgba(18,28,38,.08)!important;-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important;backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important}
+#legs button,#rooms button{color:#1d1d1f!important;text-shadow:none!important}#legs button.on,#rooms button.on{background:rgba(255,255,255,.9)!important;color:#e8590c!important}
+#more{position:fixed;z-index:61;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:none;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px}#more.show{display:grid}
+#b3d.on,#bTop.on{display:none!important}#bar{max-width:400px!important;height:62px!important;border-radius:31px!important}.mA,.mB{display:contents}#more[data-k=a] .mB,#more[data-k=b] .mA{display:none!important}html body #moiHome{background:rgba(255,255,255,.46)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 .5px rgba(20,30,40,.08),0 12px 36px rgba(18,28,38,.18)!important}html body #moiHome svg{stroke:#1d1d1f!important}</style>
 </head>
 <body>
 <div id="c"></div>
 <div id="scrollfix" aria-hidden="true" style="height:calc(100vh + 1px);pointer-events:none"></div>
 <div id="info">
-<h3 style="margin-top:0">Есенина · версия 1.4.0</h3>
+<h3 style="margin-top:0">Есенина · версия 1.5.0</h3>
 <p id="diag" style="margin:0 0 6px;color:#777;font-size:12px"></p>
 <p style="margin:0 0 6px;color:#555">Нумерация: 1.x.0 — новый этап, 1.0.x — исправления внутри этапа.</p>
+<h3>1.5.0 · 03.12.2026 — план квартиры сверху</h3>
+<ul>
+<li>«План» — квартира сверху в светлом архитектурном виде, как план «Берёзовой рощи»: тёмные стены, плитка и ламинат, мебель, двери, окна, подписи комнат с площадью</li>
+<li>Один палец — сдвиг, два — масштаб, двойное касание — вся квартира</li>
+<li>Один вид с «Варскими» и «Берёзовой рощей»: название в стеклянной плашке, габариты квартиры размерными линиями, линейка масштаба; внизу одна панель — вид (3D/План), Комнаты, Слои (срез, подписи, опоры), Ещё (документы, справка)</li>
+</ul>
 <h3>1.4.0 · 03.12.2026 — графика как в жизни</h3>
 <ul>
 <li>Один принцип графики с «Домом» и «Берёзовой рощей»: цвета в линейном свете, белые стены не «светятся», мягкий свет комнаты вместо плоской заливки</li>
@@ -162,7 +180,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 <div id="bar">
 <button id="b3d" class="on"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>3D</span></button>
 <button id="bTop"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 11h9v9M13 4v7"/><path d="M2 2h3M2 2v3M22 22h-3M22 22v-3"/></svg><span>План</span></button>
-<button id="bRooms"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Комнаты</span></button>
+<button id="bRooms"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM11 3v7M11 14v7M3 12h5M16 9h5"/></svg><span>Комнаты</span></button>
 <button id="bCut" class="on"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M4 13h16" stroke-dasharray="2 2.2"/></svg><span>Срез</span></button>
 <button id="bLbl" class="on"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.4"/></svg><span>Подписи</span></button>
 <button id="bLegs"><svg viewBox="0 0 24 24"><path d="M3 8h18M6 8v11M18 8v11M6 14h12"/></svg><span>Опоры</span></button>
@@ -187,8 +205,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
 <script src="real3d.js"></script>
+<script defer src="plan2d.js"></script>
 <script>
-const APP_VERSION='1.4.0';
+const APP_VERSION='1.5.0';
 // ---------- ДОКУМЕНТЫ (2D) ----------
 // сюда добавляются новые документы: {t:'Название', src:'docs/файл.png'} — каждый станет вкладкой
 const DOC_IC={"plan": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"1.5\"/><path d=\"M4 11h8v9M12 4v4M16 11h4\"/></svg>", "before": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 12a8 8 0 1 0 2.3-5.6L4 9\"/><path d=\"M4 4v5h5M12 8v4l3 2\"/></svg>", "walls": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v12H3zM3 12h18M9 6v6M15 12v6M6 12v6M18 6v6M12 6v6\"/></svg>", "floor": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9l9-5 9 5-9 5z\"/><path d=\"M3 9v6l9 5 9-5V9\"/></svg>", "gas": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z\"/></svg>", "pass": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/><path d=\"M9 18h6\"/></svg>"};
@@ -288,7 +307,8 @@ const mat={
  rug:M(0xb9b2a6,{roughness:1})
 };
 const root=new THREE.Group();scene.add(root);
-function B(x1,z1,x2,z2,y1,y2,m,parent){
+const E2D=window.__E2D={b:[],f:[],d:[],c:[],l:[]};   // 1.5.0: запись для 2D-плана (plan2d.js)
+function B(x1,z1,x2,z2,y1,y2,m,parent){E2D.b.push([x1,z1,x2,z2,y1,y2,m,!!parent]);
  const w=Math.abs(x2-x1)/1000,d=Math.abs(z2-z1)/1000,h=Math.abs(y2-y1)/1000;
  const g=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
  g.position.set((x1+x2)/2000,(y1+y2)/2000,(z1+z2)/2000);
@@ -354,7 +374,7 @@ finZ(3722,6563,0,1,[[4820,5820,950,H]],TILE);finX(0,1830,3722,1,[],TILE);finZ(37
 finX(1900,2845,4752,1,[],TILE);finZ(4752,5675,2845,-1,[],TILE);finZ(5675,6563,3277,-1,[],TILE);finX(0,3277,6563,-1,[[1830,2590,0,2370]],TILE);
 
 // ---------- FLOORS ----------
-function FL(x1,z1,x2,z2,m,y=0){const g=new THREE.Mesh(new THREE.PlaneGeometry((x2-x1)/1000,(z2-z1)/1000),m);g.rotation.x=-Math.PI/2;g.position.set((x1+x2)/2000,y/1000,(z1+z2)/2000);g.receiveShadow=true;root.add(g);return g;}
+function FL(x1,z1,x2,z2,m,y=0){E2D.f.push([x1,z1,x2,z2,y]);const g=new THREE.Mesh(new THREE.PlaneGeometry((x2-x1)/1000,(z2-z1)/1000),m);g.rotation.x=-Math.PI/2;g.position.set((x1+x2)/2000,y/1000,(z1+z2)/2000);g.receiveShadow=true;root.add(g);return g;}
 // пол: плитка 60×60 серая под бетон, по диагонали везде, кроме спален; в спальнях ламинат «дуб светлый»
 FL(-285,-390,10080,8645,texMat('diag',10365,9035,{},1697),0);
 FL(-285,8645,2744,11675,texMat('diag',3029,3030,{},1697),0);
@@ -383,9 +403,9 @@ function curtain(a,b,z){const n=24,w=(b-a)/n;for(let i=0;i<n;i++){const x=a+i*w;
 (function(){const nm=CM(0x2a2a2a);B(0,0,2845,150,H-4,H,nm);B(2920,0,6143,150,H-4,H,nm);B(6218,0,9700,150,H-4,H,nm);B(0,11175,2344,11325,H-4,H,nm);})();
 
 // ---------- DOORS (Волховец, сосна, 2300) ----------
-function casingX(a,b,z1,z2){const t=15;[[z1-t,z1],[z2,z2+t]].forEach(([p,q])=>{B(a-70,p,a,q,0,2440,mat.pineD);B(b,p,b+70,q,0,2440,mat.pineD);B(a-70,p,b+70,q,2370,2440,mat.pineD);});B(a,z1,a+30,z2,0,2370,mat.pineD);B(b-30,z1,b,z2,0,2370,mat.pineD);B(a,z1,b,z2,2340,2370,mat.pineD);}
-function casingZ(a,b,x1,x2){const t=15;[[x1-t,x1],[x2,x2+t]].forEach(([p,q])=>{B(p,a-70,q,a,0,2440,mat.pineD);B(p,b,q,b+70,0,2440,mat.pineD);B(p,a-70,q,b+70,2370,2440,mat.pineD);});B(x1,a,x2,a+30,0,2370,mat.pineD);B(x1,b-30,x2,b,0,2370,mat.pineD);B(x1,a,x2,b,2340,2370,mat.pineD);}
-function leaf(hx,hz,w,phi){const g=new THREE.Group();g.position.set(hx/1000,0,hz/1000);g.rotation.y=phi;
+function casingX(a,b,z1,z2){E2D.c.push(['x',a,b,z1,z2]);const t=15;[[z1-t,z1],[z2,z2+t]].forEach(([p,q])=>{B(a-70,p,a,q,0,2440,mat.pineD);B(b,p,b+70,q,0,2440,mat.pineD);B(a-70,p,b+70,q,2370,2440,mat.pineD);});B(a,z1,a+30,z2,0,2370,mat.pineD);B(b-30,z1,b,z2,0,2370,mat.pineD);B(a,z1,b,z2,2340,2370,mat.pineD);}
+function casingZ(a,b,x1,x2){E2D.c.push(['z',a,b,x1,x2]);const t=15;[[x1-t,x1],[x2,x2+t]].forEach(([p,q])=>{B(p,a-70,q,a,0,2440,mat.pineD);B(p,b,q,b+70,0,2440,mat.pineD);B(p,a-70,q,b+70,2370,2440,mat.pineD);});B(x1,a,x2,a+30,0,2370,mat.pineD);B(x1,b-30,x2,b,0,2370,mat.pineD);B(x1,a,x2,b,2340,2370,mat.pineD);}
+function leaf(hx,hz,w,phi){E2D.d.push([hx,hz,w,phi]);const g=new THREE.Group();g.position.set(hx/1000,0,hz/1000);g.rotation.y=phi;
  const p=new THREE.Mesh(new THREE.BoxGeometry(w/1000,2.3,0.04),mat.pine);p.position.set(w/2000,1.15+0.01,0);p.castShadow=true;g.add(p);
  [[0.25,0.85],[1.25,1.0]].forEach(([y,h])=>{const r=new THREE.Mesh(new THREE.BoxGeometry(w/1000-0.16,h,0.046),mat.pineD);r.position.set(w/2000,y+h/2+0.12,0);g.add(r);});
  const hd=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.02,0.07),mat.black);hd.position.set(w/1000-0.08,1.0,0);g.add(hd);root.add(g);}
@@ -621,7 +641,7 @@ const night=[];
 
 // ---------- LABELS ----------
 const labels=new THREE.Group();scene.add(labels);
-function label(t,x,z){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='600 58px -apple-system,Segoe UI,Roboto,sans-serif';const w=g.measureText(t).width+48;
+function label(t,x,z){E2D.l.push([t,x,z]);const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='600 58px -apple-system,Segoe UI,Roboto,sans-serif';const w=g.measureText(t).width+48;
  g.fillStyle='rgba(255,255,255,0.88)';const x0=(512-w)/2;g.beginPath();g.roundRect?g.roundRect(x0,22,w,84,40):g.rect(x0,22,w,84);g.fill();g.fillStyle='#1d3b2b';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,66);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(1.6,0.4,1);s.position.set(x/1000,H/1000+0.25,z/1000);s.renderOrder=10;labels.add(s);}
 label('Кабинет',1400,2300);label('Гостиная',4700,2400);label('Спальня',7700,2900);label('Гардеробная',8400,5100);
@@ -639,6 +659,7 @@ function topFit(){const w=(BX[1]-BX[0])/1000,d=(BZ[1]-BZ[0])/1000,cx=(BX[0]+BX[1
  return [cx,h,cz+shift+h*0.012,cx,0,cz+shift];}
 function setMode(m){mode=m;['b3d','bTop'].forEach(id=>document.getElementById(id).classList.toggle('on',(id==='bTop')===(m==='top')));
  dims.visible=(m==='top');roomDims.forEach(s=>s.visible=(m==='top'));
+ if(window.EseninaPlan)EseninaPlan.show(m==='top');   // 1.5.0: «План» — 2D-план в светлом виде, как у Рощи
  if(m==='top'){camTo(...topFit());}else camTo(CX-6.5,10.5,CZ+10.5,CX,0.4,CZ);}
 let cut=true;function applyCut(){clipList.forEach(m=>{m.clippingPlanes=cut?[clipPlane]:[];m.clipShadows=true;m.needsUpdate=true;});
  const b=document.getElementById('bCut');b.classList.toggle('on',cut);b.querySelector('span').textContent=cut?'Срез':'Стены';}
@@ -663,7 +684,7 @@ dims.visible=false;
 const ROOMS=[['Вся квартира',null],['Гостиная',[4531,1800]],['Спальня',[7959,1750]],['Кабинет',[1422,1750]],['Кухня',[1172,9000]],['Санузел',[1100,5100]],['Холл',[4500,6000]],['Прихожая',[8300,7300]],['Гардеробная',[8700,5400]]];
 (function(){const box=document.getElementById('rooms');ROOMS.forEach(([n,c])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{
   box.classList.remove('show');document.getElementById('bRooms').classList.remove('on');
-  if(!c){setMode('3d');return;}mode='3d';dims.visible=false;roomDims.forEach(s=>s.visible=false);document.getElementById('bTop').classList.remove('on');document.getElementById('b3d').classList.add('on');
+  if(!c){setMode('3d');return;}mode='3d';if(window.EseninaPlan)EseninaPlan.show(false);dims.visible=false;roomDims.forEach(s=>s.visible=false);document.getElementById('bTop').classList.remove('on');document.getElementById('b3d').classList.add('on');
   const x=c[0]/1000,z=c[1]/1000;camTo(x+2.6,5.2,z+4.2,x,0.6,z);};box.appendChild(b);});})();
 camera.position.set(CX-6.5,10.5,CZ+10.5);controls.target.set(CX,0.4,CZ);controls.update();
 applyCut();
@@ -720,5 +741,17 @@ addEventListener('resize',fitScreen);const onRes=()=>{camera.aspect=VW()/VH();ca
 (function loop(now){requestAnimationFrame(loop);const moving=controls.update();if(moving)need=Math.max(need,2);
  if(need<=0||document.hidden)return;need--;renderer.render(scene,camera);ao.render(now);REAL3D.frame(now);})(performance.now());
 </script>
+<script>/* 1.5.0: одна нижняя панель на всех сайтах me — вид (3D/План) · Комнаты · Слои · Ещё.
+   «Слои» — Срез, Подписи, Опоры; «Ещё» — Документы и Справка */
+(function(){const bar=document.getElementById('bar');if(!bar)return;const more=document.createElement('div');more.id='more';document.body.appendChild(more);
+ const A=document.createElement('div'),B=document.createElement('div');A.className='mA';B.className='mB';more.appendChild(A);more.appendChild(B);
+ const close=()=>{more.classList.remove('show');['bLay','bMore'].forEach(k=>document.getElementById(k)?.classList.remove('on'));};
+ [['bCut',A],['bLbl',A],['bLegs',A],['bDocs',B],['bInfo',B]].forEach(([id,box])=>{const b=document.getElementById(id);if(b){b.removeAttribute('style');b.classList.remove('r');box.appendChild(b);b.addEventListener('click',()=>{if(id!=='bLegs')close();});}});
+ const mk=(id,label,svg,k)=>{const m=document.createElement('button');m.id=id;m.setAttribute('aria-label',label);m.innerHTML=svg+'<span>'+label+'</span>';bar.appendChild(m);
+  m.addEventListener('click',()=>{['rooms','legs'].forEach(x=>document.getElementById(x)?.classList.remove('show'));const on=!(more.classList.contains('show')&&more.dataset.k===k);close();if(on){more.dataset.k=k;more.classList.add('show');m.classList.add('on');}});};
+ mk('bLay','Слои','<svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5Zm1 5 9 4 9-4M3 17l9 4 9-4"/></svg>','a');
+ mk('bMore','Ещё','<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>','b');
+ document.getElementById('bRooms')?.addEventListener('click',close);
+})();</script>
 </body>
 </html>
