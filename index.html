@@ -7,24 +7,25 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Есенина">
-<meta name="theme-color" content="#1f4a35">
+<meta name="theme-color" content="#0a0f1a">
+<meta name="color-scheme" content="dark">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Есенина — 3D-модель квартиры</title>
 <style>
 :root{--dock-b:max(18px,calc(env(safe-area-inset-bottom,0px) - 16px))}
-html{min-height:100%;overscroll-behavior:none;background:#2a2b30}
-body{margin:0;min-height:calc(100% + 1px);overscroll-behavior:none;background:#2a2b30;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#222}
+html{min-height:100%;overscroll-behavior:none;background:#0a0f1a;color-scheme:dark}
+body{margin:0;min-height:calc(100% + 1px);overscroll-behavior:none;background:#0a0f1a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#eef2f7}
 #c{position:fixed;top:0;left:0;right:0;height:var(--H,100%);touch-action:none}
 #top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px;pointer-events:none}
 #docsBar{z-index:3}
-#docs{position:fixed;left:0;right:0;top:0;height:var(--H,100%);z-index:90;background:#2a2b30;display:none;touch-action:none}
+#docs{position:fixed;left:0;right:0;top:0;height:var(--H,100%);z-index:90;background:#0a0f1a;display:none;touch-action:none}
 #docs.show{display:block}
 #docView{position:absolute;inset:0;overflow:hidden;touch-action:none}
-#docNote{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:2;font-size:12px;line-height:1.35;color:rgba(255,255,255,.88);border-radius:16px;padding:7px 12px;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);border:.5px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 30px rgba(0,0,0,.28)}
+#docNote{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:2;font-size:12px;line-height:1.35;color:#eef2f7;border-radius:16px;padding:7px 12px;background:rgba(18,24,38,.62);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
 #docImg{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 10px 40px rgba(0,0,0,.45);border-radius:4px;max-width:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
-#top h1{margin:0;font-size:16px;font-weight:600;background:rgba(255,255,255,.85);display:inline-block;padding:6px 10px;border-radius:10px;pointer-events:auto}
+#top h1{margin:0;font-size:16px;font-weight:600;color:#eef2f7;background:rgba(18,24,38,.62);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35);display:inline-block;padding:6px 10px;border-radius:10px;pointer-events:auto}
 /*dock*/
 #bar,#docsBar{position:fixed;z-index:60;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--dock-b,18px) - var(--gap,0px));display:grid;grid-template-columns:repeat(3,1fr) 1px 1fr;gap:2px;padding:6px;border-radius:26px;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);border:.5px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 30px rgba(0,0,0,.28);max-width:520px;margin:0 auto}
 #bar .sep,#docsBar .sep{grid-column:4;grid-row:1 / span 2;background:rgba(255,255,255,.35);margin:8px 0}
@@ -37,21 +38,21 @@ body{margin:0;min-height:calc(100% + 1px);overscroll-behavior:none;background:#2
 #legs.show,#rooms.show{display:grid}
 #legs button,#rooms button{height:36px;font-size:12.5px;flex-direction:row}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;font:inherit;border:0;cursor:pointer}
-#info{position:fixed;bottom:calc(var(--dock-b,18px) - var(--gap,0px) + 118px);right:10px;left:10px;max-width:420px;margin-left:auto;max-height:60vh;overflow:auto;background:rgba(255,255,255,.96);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.4;display:none;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+#info{position:fixed;z-index:62;bottom:calc(var(--dock-b,18px) - var(--gap,0px) + 118px);right:10px;left:10px;max-width:420px;margin-left:auto;max-height:60vh;overflow:auto;color:#eef2f7;background:rgba(18,24,38,.62);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35);border-radius:18px;padding:12px 14px;font-size:13px;line-height:1.4;display:none}
 #info.show{display:block}
-#info h3{margin:8px 0 4px;font-size:14px}
+#info h3{margin:8px 0 4px;font-size:14px;color:#eef2f7}
 #info ul{margin:0;padding-left:18px}
 </style>
 <style id="varskie-menu">
 /* 02.12.2026: нижнее меню в стиле «Варских» (тёмное стекло) */
 #bar,#docsBar{
-  background:rgba(30,32,40,.62);
-  -webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.05);
-  backdrop-filter:blur(22px) saturate(190%) brightness(1.05);
+  background:rgba(18,24,38,.62);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  backdrop-filter:blur(22px) saturate(180%);
   border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35);
   border-radius:28px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.08),0 0 0 .5px rgba(0,0,0,.35),0 14px 40px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3);
-  color:#e6edef;
+  color:#eef2f7;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
 }
 #bar .sep,#docsBar .sep{background:rgba(255,255,255,.14)}
@@ -65,28 +66,29 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 }
 #bar button:active,#docsBar button:active,#legs button:active,#rooms button:active{transform:scale(.94)}
 #bar button svg,#docsBar button svg{width:24px;height:24px;stroke-width:1.7}
-#bar button.on,#docsBar button.on,#legs button.on,#rooms button.on{background:rgba(255,255,255,.2);color:#ff9f0a}
+#bar button.on,#docsBar button.on,#legs button.on,#rooms button.on{background:rgba(255,255,255,.14);color:#fff}
 </style>
-<style id="me-ui">/* 1.5.0 (03.12.2026): единый стиль сайтов me — нижняя панель «светлое стекло», как в «Варских»; иконки свои */
-#bar{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;height:64px;padding:0 6px!important;gap:0!important;border-radius:32px!important;max-width:440px!important;background:rgba(255,255,255,.46)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.32),0 0 0 .5px rgba(20,30,40,.08),0 12px 36px rgba(18,28,38,.18),0 2px 6px rgba(18,28,38,.08)!important;-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important;backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important}
-#docsBar{border-radius:32px!important;background:rgba(255,255,255,.46)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.32),0 0 0 .5px rgba(20,30,40,.08),0 12px 36px rgba(18,28,38,.18),0 2px 6px rgba(18,28,38,.08)!important;-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important;backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important}
+<style id="me-ui">/* 1.6.0 (05.12.2026): тёмное стекло по общему стандарту «me»; светлой темы нет */
+#bar{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;height:64px;padding:0 6px!important;gap:0!important;border-radius:32px!important;max-width:440px!important;background:rgba(18,24,38,.62) !important;-webkit-backdrop-filter:blur(22px) saturate(180%) !important;backdrop-filter:blur(22px) saturate(180%) !important;border:1px solid rgba(255,255,255,.14) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35) !important}
+#docsBar{border-radius:32px!important;background:rgba(18,24,38,.62) !important;-webkit-backdrop-filter:blur(22px) saturate(180%) !important;backdrop-filter:blur(22px) saturate(180%) !important;border:1px solid rgba(255,255,255,.14) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35) !important}
 #bar .sep{display:none}
-#bar button,#more button,#docsBar button{height:54px!important;border-radius:26px!important;color:#1d1d1f!important;text-shadow:none!important;font:500 11.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif!important;gap:4px!important;grid-row:auto!important;grid-column:auto!important}
+#bar button,#more button,#docsBar button{height:54px!important;border-radius:26px!important;color:#eef2f7!important;text-shadow:none!important;font:500 11.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif!important;gap:4px!important;grid-row:auto!important;grid-column:auto!important}
 #bar button svg,#more button svg,#docsBar button svg{width:24px!important;height:24px!important;filter:none!important;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #more button{display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent;border:0;padding:2px}
-#bar button.on,#more button.on,#docsBar button.on{background:rgba(255,255,255,.86)!important;color:#e8590c!important}
-#legs,#rooms,#more{border-radius:26px!important;bottom:calc(var(--dock-b,18px) + 74px)!important;max-width:440px;margin:0 auto;background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.32),0 0 0 .5px rgba(20,30,40,.08),0 12px 36px rgba(18,28,38,.18),0 2px 6px rgba(18,28,38,.08)!important;-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important;backdrop-filter:blur(22px) saturate(190%) brightness(1.05)!important}
-#legs button,#rooms button{color:#1d1d1f!important;text-shadow:none!important}#legs button.on,#rooms button.on{background:rgba(255,255,255,.9)!important;color:#e8590c!important}
+#bar button.on,#more button.on,#docsBar button.on{background:rgba(255,255,255,.14)!important;color:#fff!important}
+#legs,#rooms,#more{border-radius:26px!important;bottom:calc(var(--dock-b,18px) + 74px)!important;max-width:440px;margin:0 auto;background:rgba(18,24,38,.62) !important;-webkit-backdrop-filter:blur(22px) saturate(180%) !important;backdrop-filter:blur(22px) saturate(180%) !important;border:1px solid rgba(255,255,255,.14) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35) !important}
+#legs button,#rooms button{color:#eef2f7!important;text-shadow:none!important}#legs button.on,#rooms button.on{background:rgba(255,255,255,.14)!important;color:#fff!important}
 #more{position:fixed;z-index:61;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:none;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px}#more.show{display:grid}
-#b3d.on,#bTop.on{display:none!important}#bar{max-width:400px!important;height:62px!important;border-radius:31px!important}.mA,.mB{display:contents}#more[data-k=a] .mB,#more[data-k=b] .mA{display:none!important}html body #moiHome{background:rgba(255,255,255,.46)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 .5px rgba(20,30,40,.08),0 12px 36px rgba(18,28,38,.18)!important}html body #moiHome svg{stroke:#1d1d1f!important}</style>
+#b3d.on,#bTop.on{display:none!important}#bar{max-width:400px!important;height:62px!important;border-radius:31px!important}.mA,.mB{display:contents}#more[data-k=a] .mB,#more[data-k=b] .mA{display:none!important}html body #moiHome{background:rgba(18,24,38,.62) !important;-webkit-backdrop-filter:blur(22px) saturate(180%) !important;backdrop-filter:blur(22px) saturate(180%) !important;border:1px solid rgba(255,255,255,.14) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35) !important}html body #moiHome svg{stroke:#eef2f7!important}</style>
 </head>
 <body>
 <div id="c"></div>
 <div id="scrollfix" aria-hidden="true" style="height:calc(100vh + 1px);pointer-events:none"></div>
 <div id="info">
-<h3 style="margin-top:0">Есенина · версия 1.5.2</h3>
-<p id="diag" style="margin:0 0 6px;color:#777;font-size:12px"></p>
-<p style="margin:0 0 6px;color:#555">Нумерация: 1.x.0 — новый этап, 1.0.x — исправления внутри этапа.</p>
+<h3 style="margin-top:0">Есенина · версия 1.6.0</h3>
+<p id="diag" style="margin:0 0 6px;color:rgba(238,242,247,.62);font-size:12px"></p>
+<p style="margin:0 0 6px;color:rgba(238,242,247,.62)">Нумерация: 1.x.0 — новый этап, 1.0.x — исправления внутри этапа.</p>
+<h3>1.6.0 · 05.12.2026 — тёмная тема</h3><ul><li>Весь интерфейс — тёмное стекло, как у «Варских», «Берёзовой рощи» и портала «Фабрика»: план при входе, плашка названия, нижняя панель, листы «Комнаты», «Слои» и «Ещё», документы, справка</li><li>План: ночной фон с точечной сеткой, светлые стены и размерные линии, приглушённые тона комнат; светлой темы нет. 3D-сцена не менялась</li></ul>
 <h3>1.5.5 · 05.12.2026 — значок без двойного контура</h3><ul><li>Значок: светлый рисунок на графитово-синем фоне, одна плоскость, как у всех сайтов «me»</li></ul>
 <h3>1.5.4 · 05.12.2026 — значок в тёмном стекле</h3><ul><li>Значок квартиры в общем стиле «me»: тёмное стекло, светлый рисунок линией</li></ul>
 <h3>1.5.3 · 04.12.2026 — детализация сцены</h3><ul><li>Плинтусы вдоль стен во всех комнатах.</li><li>Двери: рычажные ручки и петли; окна: створки с фрамугой, ручки, выступающий подоконник.</li><li>Кухня: фасады разделены на дверцы и ящики с ручками, кромка столешницы, холодильник, мойка со смесителем.</li><li>Санузел: сиденье унитаза, смеситель у ванны, стеклянная шторка, полотенца, люк стиральной машины.</li><li>Гостиная и спальня: шторы по бокам окон (окна остаются видны), ковры с рисунком, подушки, пледы.</li><li>Книги на полках, комнатные растения, лампа у кровати, мелочи в прихожей.</li><li>План 2D не менялся. Все мелкие детали собраны в несколько общих сеток — приложение работает так же быстро.</li></ul>
@@ -220,7 +222,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 <script src="real3d.js"></script>
 <script defer src="plan2d.js"></script>
 <script>
-const APP_VERSION='1.5.5';
+const APP_VERSION='1.6.0';
 // ---------- ДОКУМЕНТЫ (2D) ----------
 // сюда добавляются новые документы: {t:'Название', src:'docs/файл.png'} — каждый станет вкладкой
 const DOC_IC={"plan": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"1.5\"/><path d=\"M4 11h8v9M12 4v4M16 11h4\"/></svg>", "before": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 12a8 8 0 1 0 2.3-5.6L4 9\"/><path d=\"M4 4v5h5M12 8v4l3 2\"/></svg>", "walls": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v12H3zM3 12h18M9 6v6M15 12v6M6 12v6M18 6v6M12 6v6\"/></svg>", "floor": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9l9-5 9 5-9 5z\"/><path d=\"M3 9v6l9 5 9-5V9\"/></svg>", "gas": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z\"/></svg>", "pass": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/><path d=\"M9 18h6\"/></svg>"};
