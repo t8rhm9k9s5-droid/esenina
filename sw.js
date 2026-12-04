@@ -1,5 +1,5 @@
 // Есенина — офлайн-копия для приложения с экрана «Домой»: при установке сохраняет сайт и все документы.
-const V='1.5.2', C='esenina-'+V;
+const V='1.5.3', C='esenina-'+V;
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(C);
   const list=await fetch('files.json?v='+V,{cache:'no-store'}).then(r=>r.json());
