@@ -94,6 +94,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 <h3 style="margin-top:0">Есенина · версия 1.6.0</h3>
 <p id="diag" style="margin:0 0 6px;color:rgba(238,242,247,.62);font-size:12px"></p>
 <p style="margin:0 0 6px;color:rgba(238,242,247,.62)">Нумерация: 1.x.0 — новый этап, 1.0.x — исправления внутри этапа.</p>
+<h3>1.8.0 · 08.12.2026 — настоящие растения</h3><ul><li>Растения — настоящие 3D-модели вместо шариков: большое у окна в гостиной и на кухне, маленькие на столе в кабинете, тумбе и буфете</li></ul>
 <h3>1.7.1 · 08.12.2026 — исправление</h3><ul><li>Если телефон ещё держит старую копию графического модуля, сайт открывается и без новых функций (раньше 3D не запускалось до обновления)</li></ul>
 <h3>1.7.0 · 08.12.2026 — графика как у «Варских»</h3><ul><li>Документы на модели: значки «Планы» в холле, «Газ» на кухне у колонки, «Паспорт» в прихожей — нажатие открывает документ</li><li>Ламинат — фото настоящего дуба (Poly Haven), у плитки и ламината рельеф швов: блики и тени ложатся по швам</li><li>«День» / «Вечер» — кнопка в «Слоях», выбор запоминается</li><li>Быстрее: неподвижные детали склеены — втрое меньше вызовов отрисовки на кадр; ?perf=1 в адресе — табличка замера</li></ul>
 <h3>1.6.0 · 05.12.2026 — тёмная тема</h3><ul><li>Весь интерфейс — тёмное стекло, как у «Варских», «Берёзовой рощи» и портала «Фабрика»: план при входе, плашка названия, нижняя панель, листы «Комнаты», «Слои» и «Ещё», документы, справка</li><li>План: ночной фон с точечной сеткой, светлые стены и размерные линии, приглушённые тона комнат; светлой темы нет. 3D-сцена не менялась</li></ul>
@@ -231,7 +232,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 <script src="real3d-2.1.js"></script>
 <script defer src="plan2d.js"></script>
 <script>
-const APP_VERSION='1.7.1';
+const APP_VERSION='1.8.0';
 // ---------- ДОКУМЕНТЫ (2D) ----------
 // сюда добавляются новые документы: {t:'Название', src:'docs/файл.png'} — каждый станет вкладкой
 const DOC_IC={"plan": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"1.5\"/><path d=\"M4 11h8v9M12 4v4M16 11h4\"/></svg>", "before": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 12a8 8 0 1 0 2.3-5.6L4 9\"/><path d=\"M4 4v5h5M12 8v4l3 2\"/></svg>", "walls": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v12H3zM3 12h18M9 6v6M15 12v6M6 12v6M18 6v6M12 6v6\"/></svg>", "floor": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9l9-5 9 5-9 5z\"/><path d=\"M3 9v6l9 5 9-5V9\"/></svg>", "gas": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z\"/></svg>", "pass": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/><path d=\"M9 18h6\"/></svg>"};
@@ -513,7 +514,9 @@ for(let x=6000;x<7600;x+=220)B(x,8175,x+20,8225,1700,1730,mat.black);
 B(3283,7895,5829,8245,0,900,mat.white);B(3283,7885,5829,7895,60,880,M(0xe6e4de));B(3283,7895,5829,8245,900,930,mat.pine);
 for(let x=3283+636;x<5829;x+=636)B(x-2,7880,x+2,7887,60,880,M(0xcfcdc7));
 // plant
-CYL(2980,8040,0,350,170,M(0xe8e4dc));SPH(2980,750,8040,320,mat.plant);
+// 1.8.0: растения — настоящие модели (Poly Haven, CC0) из общего пакета «me»; без пакета — прежние
+const PLANTM=!!(REAL3D.assetBase&&REAL3D.model&&REAL3D.instances),PLANTL=[];
+if(PLANTM)PLANTL.push([2980,8040,0,1.27,'big']);else{CYL(2980,8040,0,350,170,M(0xe8e4dc));SPH(2980,750,8040,320,mat.plant);}
 // stellages under pillars
 function stell(x1,x2,z1,z2){B(x1,z1,x2,z1+25,0,2000,mat.white);B(x1,z2-25,x2,z2,0,2000,mat.white);for(let y=0;y<=2000;y+=400)B(x1,z1,x2,z2,y,y+25,mat.white);}
 // ниша под левой колонной (справа от двери, как заходишь): внизу стиральная машина, выше полки
@@ -710,7 +713,7 @@ ac(9700,600,-1);  // спальня: на правой стене у окна, �
  rug(7250,760,9000,2840,6,rugTex('#cfc9c4','#7d8a88','#9aa6a2'));
 
  // ---- растения ----
- function plant(x,z,y0,k,pot){k=k||1;cy(x,z,y0,y0+110*k,62*k,'gloss',pot||0xe8e4dc);cy(x,z,y0+104*k,y0+116*k,54*k,'paint',0x3a2f26);
+ function plant(x,z,y0,k,pot){k=k||1;if(PLANTM){PLANTL.push(k>=1.2?[x,z,y0,0.56*k,'big']:[x,z,y0,1.76*k,'small']);for(let i=0;i<32;i++)rnd();return;}cy(x,z,y0,y0+110*k,62*k,'gloss',pot||0xe8e4dc);cy(x,z,y0+104*k,y0+116*k,54*k,'paint',0x3a2f26);
   for(let i=0;i<9;i++){const a=i*0.7+rnd()*0.4,tl=0.35+rnd()*0.7,h=(150+rnd()*130)*k;const dx=-Math.sin(tl)*Math.cos(a)*h*0.5,dz=Math.sin(tl)*Math.sin(a)*h*0.5;
    sp(x+dx,y0+116*k+Math.cos(tl)*h*0.5,z+dz,22*k,h*0.5,52*k,'cloth',[0x4f7d3a,0x5c8c42,0x3f6e30][i%3],0,a,tl);}
   for(let i=0;i<5;i++){const a=i*1.3,h=(220+rnd()*100)*k;sp(x+Math.sin(a)*70*k,y0+116*k+h*0.55,z+Math.cos(a)*70*k,60*k,h*0.35,60*k,'cloth',0x56863f);}}
@@ -908,6 +911,11 @@ REAL3D.tune(scene,{srgb:true,white:0.78,skip:m=>m===glowM});
 scene.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isMeshStandardMaterial&&!envMats.includes(m)){m.userData.envK=m.metalness>0.5?1.6:(m.roughness<0.35?1.3:1);envMats.push(m);}});});
 const ao=REAL3D.ao(renderer,scene,camera,{radius:0.32,intensity:1.1,maxDist:22,request:()=>kick()});
 REAL3D.onChange(p=>{renderer.setPixelRatio(REAL3D.dpr(devicePixelRatio));renderer.setSize(VW(),VH());if(REAL3D.applyShadow(sun,renderer))renderer.shadowMap.needsUpdate=true;kick();});
+// 1.8.0: модели растений — после первого кадра; краски как у сцены: «Срез», свет дня и вечера
+if(PLANTM)REAL3D.idle(()=>{[['small','plant_small.glb'],['big','plant_big.glb']].forEach(([k,f])=>{const L=PLANTL.filter(p=>p[4]===k);if(!L.length)return;
+ REAL3D.model(f).then(src=>{const g=REAL3D.instances(src,L.map(([x,z,y,s],i)=>({x:x/1000,y:y/1000,z:z/1000,s,ry:i*2.39})),{mat:m=>{clipList.push(m);m.userData.envK=1;envMats.push(m);m.envMapIntensity=ENVK;}});
+  g.children.forEach(o=>{o.castShadow=true;o.receiveShadow=true;const m=o.material;if(m.alphaTest>0||m.transparent){m.transparent=false;m.alphaTest=m.alphaTest||0.5;m.side=THREE.DoubleSide;}});
+  root.add(g);applyCut();renderer.shadowMap.needsUpdate=true;kick(30);}).catch(()=>{});});},500);
 let NIGHT=true;try{NIGHT=localStorage.getItem('esenina.light')!=='day';}catch(e){}
 setNight(NIGHT); // 1.7.0: «День» / «Вечер» — кнопка в «Слоях», выбор запоминается; по умолчанию вечер, как было
 // 1.7.0: фото-ламинат (Poly Haven, CC0) вместо нарисованного — догружается из общего пакета «me» после первого кадра; нет пакета — остаётся прежний
