@@ -1,5 +1,5 @@
 /* real3d.js — один принцип графики для 3D-сцен «Дом», «Берёзовая роща», «Есенина». Three.js r128, без внешних файлов.
-   02.12.2026, версия 1.0.0.
+   02.12.2026, версия 1.0.0; 07.12.2026, 2.0.0 — фото-текстуры и модели из общего пакета /real/v1/, тени по кадру, замер ?perf=1.
    Что даёт сцене:
    1. Пресеты Low / Medium / High: плотность пикселей, размер карты теней, затенение в углах. Выбираются сами по устройству,
       а замер FPS во время вращения снижает пресет, если кадры не успевают (ниже ~38 FPS). Ручной выбор: ?q=low|medium|high|auto.
@@ -13,7 +13,7 @@
   'use strict';
   var T = window.THREE;
   if (!T || window.REAL3D) return;
-  var R = {version: '1.0.0', list: []};
+  var R = {version: '2.0.0', list: []};
   var ls = {get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }};
 
@@ -291,5 +291,213 @@
     return self;
   };
 
+
+  /* ======================= 2.0.0 (07.12.2026): пакет ассетов, замер, тени по кадру =======================
+     Ассеты (фото-текстуры Poly Haven CC0, модели) — общий пакет для трёх сайтов на «me» в /real/v1/. Грузится после первого
+     кадра 3D, по мере надобности; не загрузилось (нет сети, сайт вне «me», ?real=0) — остаётся прежняя процедурная графика.
+     ?perf=1 — табличка замера поверх сцены: время до 3D, объём загрузки, кадры в секунду, вызовы отрисовки, треугольники. */
+  var QS = (function () { try { return new URL(location.href).searchParams; } catch (e) { return {get: function () { return null; }}; } })();
+  R.version = '2.1.0';
+  R.assetBase = (function () {
+    if (QS.get('real') === '0') return null;
+    var b = QS.get('realbase'); if (b && /^\/[\w\/.-]*\/$/.test(b)) return b;          // только путь своего сайта (для проверки копий)
+    return /(^|\.)moi-saity-w94dw\.web\.app$/.test(location.hostname) ? '/real/v1/' : null;
+  })();
+  var libs = {};
+  function script(src) {
+    return libs[src] || (libs[src] = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = function () { res(); }; s.onerror = function () { delete libs[src]; rej(new Error('script ' + src)); };
+      document.head.appendChild(s);
+    }));
+  }
+  R.idle = function (fn, ms) {                                // после первого кадра, когда браузер свободен
+    setTimeout(function () { (window.requestIdleCallback || function (f) { return setTimeout(f, 1); })(fn, {timeout: 1500}); }, ms || 600);
+  };
+
+  /* --- фото-текстуры: <name>_d (цвет), _n (нормаль OpenGL), _r (R — AO, G — шероховатость, B — металл) --- */
+  var sets = {};
+  function meanLinear(img) {                                // средний цвет картинки в линейном свете — чтобы подкрасить под нужный тон
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 16; var g = c.getContext('2d'); g.drawImage(img, 0, 0, 16, 16);
+      var d = g.getImageData(0, 0, 16, 16).data, s = [0, 0, 0];
+      for (var i = 0; i < d.length; i += 4) for (var k = 0; k < 3; k++) { var v = d[i + k] / 255; s[k] += v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+      return s.map(function (v) { return v / 256; });
+    } catch (e) { return [0.5, 0.5, 0.5]; }
+  }
+  R.texSet = function (name, aniso) {
+    if (!R.assetBase) return Promise.reject(new Error('no assets'));
+    if (sets[name]) return sets[name];
+    var L = new T.TextureLoader(), base = R.assetBase + 'tex/' + name;
+    var one = function (suf, srgb) {
+      return new Promise(function (res, rej) {
+        L.load(base + suf + '.webp', function (t) {
+          t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniso || 4;
+          if (srgb) { t.encoding = T.sRGBEncoding; t.realMean = meanLinear(t.image); }
+          res(t);
+        }, undefined, function () { rej(new Error('tex ' + name + suf)); });
+      });
+    };
+    return (sets[name] = Promise.all([one('_d', true), one('_n'), one('_r')]).then(function (a) {
+      return {map: a[0], normalMap: a[1], orm: a[2], mean: a[0].realMean};
+    }, function (e) { delete sets[name]; throw e; }));
+  };
+  // надеть фото-текстуру на материал: tile — размер образца в метрах (UV материала — в метрах), tint — нужный средний цвет,
+  // rough — множитель шероховатости карты, normal — сила рельефа
+  R.dress = function (m, set, o) {
+    o = o || {};
+    var rep = 1 / (o.tile || 1), rx = o.rx || rep * (o.sx || 1), ry = o.ry || rep * (o.sy || 1);
+    var own = function (t) { var c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); if (o.rot) { c.center.set(0.5, 0.5); c.rotation = o.rot; } return c; };
+    m.map = own(set.map); m.normalMap = own(set.normalMap); m.roughnessMap = own(set.orm); m.metalnessMap = m.roughnessMap;
+    if (m.normalScale) m.normalScale.set(o.normal || 1, o.normal || 1);             // нормали OpenGL, картинка грузится с flipY — как ждёт Three
+    m.roughness = o.rough || 1; m.metalness = o.metal || 0;
+    if (o.tint !== undefined) {
+      var tc = new T.Color(o.tint).convertSRGBToLinear(), mu = set.mean, k = o.keep || 1;
+      m.color.setRGB(Math.min(4, tc.r / Math.max(mu[0], 0.02)) * k, Math.min(4, tc.g / Math.max(mu[1], 0.02)) * k, Math.min(4, tc.b / Math.max(mu[2], 0.02)) * k);
+    } else m.color.setRGB(1, 1, 1);
+    m.needsUpdate = true;
+    return m;
+  };
+
+  /* --- модели glTF (meshopt + webp), загрузчики подтягиваются только когда нужны --- */
+  var models = {};
+  R.model = function (file) {
+    if (!R.assetBase) return Promise.reject(new Error('no assets'));
+    if (models[file]) return models[file];
+    var lib = R.assetBase + 'lib/';
+    return (models[file] = script(lib + 'GLTFLoader.js').then(function () { return script(lib + 'meshopt_decoder.js'); })
+      .then(function () { return window.MeshoptDecoder.ready; })
+      .then(function () {
+        return new Promise(function (res, rej) {
+          var L = new T.GLTFLoader(); L.setMeshoptDecoder(window.MeshoptDecoder);
+          L.load(R.assetBase + 'models/' + file, function (g) { res(g.scene); }, undefined, function (e) { rej(e); });
+        });
+      }).catch(function (e) { delete models[file]; throw e; }));
+  };
+  // одна модель во многих местах одним вызовом отрисовки на материал: list — [{x, y, z, ry, s, sy}] (y вверх, метры)
+  R.instances = function (src, list, o) {
+    o = o || {};
+    var grp = new T.Group(), M4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3();
+    src.updateMatrixWorld(true);
+    src.traverse(function (n) {
+      if (!n.isMesh) return;
+      var g = n.geometry.clone();
+      Object.keys(g.attributes).forEach(function (k) {         // сжатые (квантованные, чередующиеся) атрибуты → обычные числа: иначе матрица их портит
+        var a = g.attributes[k], arr = a.isInterleavedBufferAttribute ? a.data.array : a.array;
+        if (!a.isInterleavedBufferAttribute && arr instanceof Float32Array) return;
+        var s = !a.normalized ? 1 : arr instanceof Int8Array ? 1 / 127 : arr instanceof Uint8Array ? 1 / 255 : arr instanceof Int16Array ? 1 / 32767 : arr instanceof Uint16Array ? 1 / 65535 : 1;
+        var get = [a.getX, a.getY, a.getZ, a.getW], n = a.itemSize, f = new Float32Array(a.count * n);
+        for (var i = 0; i < a.count; i++) for (var c = 0; c < n; c++) { var v = get[c].call(a, i) * s; f[i * n + c] = s !== 1 ? Math.max(-1, v) : v; }
+        g.setAttribute(k, new T.BufferAttribute(f, n));
+      });
+      if (!g.attributes.normal) g.computeVertexNormals();
+      g.applyMatrix4(n.matrixWorld);
+      var mats = Array.isArray(n.material) ? n.material : [n.material];
+      mats.forEach(function (mm) { if (!mm.metalnessMap) mm.metalness = 0; if (o.mat) o.mat(mm); });   // у сгенерированных бывает «металл = 1» — делает модель чёрной
+      var im = new T.InstancedMesh(g, n.material, list.length);
+      list.forEach(function (p, i) {
+        e.set(0, p.ry || 0, 0); q.setFromEuler(e); var s = p.s || 1; sc.set(s, s * (p.sy || 1), s); v.set(p.x, p.y || 0, p.z);
+        M4.compose(v, q, sc); im.setMatrixAt(i, M4);
+      });
+      im.castShadow = o.shadow !== false; im.receiveShadow = true; im.frustumCulled = false;   // сфера геометрии у начала координат, а копии — по участку
+      if (o.info) im.userData.info = o.info;
+      grp.add(im);
+    });
+    return grp;
+  };
+
+  /* --- тень по кадру: карта теней покрывает то, на что смотрит камера (а не весь участок) — тени резче и мягче по краю --- */
+  R.fitShadow = function (light, center, half) {
+    var cam = light.shadow.camera, s = light.shadow.mapSize.x || 1024, step = 2 * half / s;
+    var off = new T.Vector3().subVectors(light.position, light.target.position);
+    var cx = Math.round(center.x / step) * step, cz = Math.round(center.z / step) * step;   // по сетке текселей — края не дрожат
+    light.target.position.set(cx, 0, cz); light.target.updateMatrixWorld();
+    light.position.copy(light.target.position).add(off);
+    if (cam.right !== half) { cam.left = cam.bottom = -half; cam.right = cam.top = half; cam.updateProjectionMatrix(); }
+  };
+
+  /* --- замер (?perf=1) --- */
+  R.attach = function (renderer) {
+    R.renderer = renderer;
+    if (QS.get('perf') !== '1' || R.perfBox) return;
+    var box = R.perfBox = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;padding:8px 10px;border-radius:12px;' +
+      'background:rgba(10,15,26,.78);color:#e8eefc;font:12px/1.35 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';
+    document.body.appendChild(box);
+    var frames = [], first = 0, peak = {calls: 0, tris: 0}, last = {calls: 0, tris: 0};
+    var fr0 = R.frame;
+    renderer.info.autoReset = false;                        // все проходы кадра (тени, сцена, AO) — в одну сумму
+    R.frame = function (now) {
+      fr0(now); if (!first) first = performance.now(); frames.push(now); if (frames.length > 240) frames.shift();
+      var r = renderer.info.render; last = {calls: r.calls, tris: r.triangles};
+      if (r.calls > peak.calls) peak.calls = r.calls; if (r.triangles > peak.tris) peak.tris = r.triangles; renderer.info.reset();
+    };
+    setInterval(function () {
+      var now = performance.now(), recent = frames.filter(function (t) { return now - t < 2000; }), fps = '—';
+      if (recent.length > 10) { var gaps = []; for (var i = 1; i < recent.length; i++) gaps.push(recent[i] - recent[i - 1]); gaps.sort(function (a, b) { return a - b; });
+        var med = gaps[gaps.length >> 1], worst = gaps[Math.floor(gaps.length * 0.95)]; fps = Math.round(1000 / med) + ' (худшие ' + Math.round(1000 / worst) + ')'; }
+      var bytes = 0; try { performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation')).forEach(function (e) { bytes += e.transferSize || e.encodedBodySize || 0; }); } catch (e) {}
+      var m = renderer.info.memory, r = last;
+      box.textContent = 'real3d ' + R.version + ' · ' + R.preset.name + ' · dpr ' + renderer.getPixelRatio().toFixed(2) + '\n' +
+        '3D за ' + (first ? (first / 1000).toFixed(1) + ' с' : '—') + ' · загружено ' + (bytes / 1048576).toFixed(1) + ' МБ\n' +
+        'кадров/с ' + fps + '\n' +
+        'вызовов ' + r.calls + ' (макс ' + peak.calls + ') · треуг. ' + Math.round(r.tris / 1000) + ' тыс\n' +
+        'текстур ' + m.textures + ' · геометрий ' + m.geometries + ' · ассеты ' + (R.assetBase ? 'да' : 'нет');
+    }, 500);
+  };
+
+
+  /* ---------- 2.1.0: склейка неподвижных деталей (меньше вызовов отрисовки) ----------
+     Сетки внутри root с одной краской, одинаковыми флагами теней и порядком рисования собираются в одну (координаты — в системе root).
+     Не трогаются: прозрачные, с несколькими красками, с данными (userData), с детьми, инстансы и всё, на что укажет opt.skip(o).
+     Склеиваются только части, у которых все родители до root видимы и не попали в skip. Возвращает {meshes, made}. */
+  R.merge = function (root, opt) {
+    opt = opt || {}; var skip = opt.skip || function () { return false; }, min = opt.min || 2;
+    root.updateMatrixWorld(true);
+    var inv = new T.Matrix4().copy(root.matrixWorld).invert(), buckets = new Map(), n = 0;
+    root.traverse(function (o) {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || !o.visible) return;
+      for (var p = o; p && p !== root; p = p.parent) { if (!p.visible || skip(p)) return; }
+      var g = o.geometry, m = o.material;
+      if (!g || !g.isBufferGeometry || !g.attributes.position || !g.attributes.normal || Object.keys(g.morphAttributes || {}).length) return;
+      if (Object.keys(o.userData).length || o.children.length || o.customDepthMaterial || m.transparent) return;
+      if (o.onBeforeRender !== T.Object3D.prototype.onBeforeRender) return;
+      var key = [m.uuid, o.castShadow ? 1 : 0, o.receiveShadow ? 1 : 0, o.renderOrder, g.attributes.uv ? 1 : 0, g.attributes.color ? 1 : 0, o.layers.mask].join('|');
+      var b = buckets.get(key); if (!b) { b = []; buckets.set(key, b); } b.push(o); n++;
+    });
+    var made = 0, joined = 0, mw = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3();
+    buckets.forEach(function (list) {
+      if (list.length < min) return;
+      var nv = 0, ni = 0, uv = !!list[0].geometry.attributes.uv, col = !!list[0].geometry.attributes.color;
+      list.forEach(function (o) { var g = o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; });
+      var pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), tx = uv ? new Float32Array(nv * 2) : null, cl = col ? new Float32Array(nv * 3) : null;
+      var idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), vo = 0, io = 0;
+      list.forEach(function (o) {
+        var g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, C = g.attributes.color, I = g.index, c = P.count;
+        mw.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(mw); var flip = mw.determinant() < 0;
+        for (var i = 0; i < c; i++) {
+          v.fromBufferAttribute(P, i).applyMatrix4(mw); pos[(vo + i) * 3] = v.x; pos[(vo + i) * 3 + 1] = v.y; pos[(vo + i) * 3 + 2] = v.z;
+          v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor[(vo + i) * 3] = v.x; nor[(vo + i) * 3 + 1] = v.y; nor[(vo + i) * 3 + 2] = v.z;
+          if (tx) { tx[(vo + i) * 2] = U.getX(i); tx[(vo + i) * 2 + 1] = U.getY(i); }
+          if (cl) { cl[(vo + i) * 3] = C.getX(i); cl[(vo + i) * 3 + 1] = C.getY(i); cl[(vo + i) * 3 + 2] = C.getZ(i); }
+        }
+        var cnt = I ? I.count : c;
+        for (var t = 0; t < cnt; t += 3) {
+          var a = I ? I.getX(t) : t, b2 = I ? I.getX(t + 1) : t + 1, d = I ? I.getX(t + 2) : t + 2;
+          idx[io++] = vo + a; idx[io++] = vo + (flip ? d : b2); idx[io++] = vo + (flip ? b2 : d);
+        }
+        vo += c;
+      });
+      var g = new T.BufferGeometry();
+      g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3));
+      if (tx) g.setAttribute('uv', new T.BufferAttribute(tx, 2)); if (cl) g.setAttribute('color', new T.BufferAttribute(cl, 3));
+      g.setIndex(new T.BufferAttribute(idx, 1)); g.computeBoundingSphere(); g.computeBoundingBox();
+      var o0 = list[0], mesh = new T.Mesh(g, o0.material);
+      mesh.castShadow = o0.castShadow; mesh.receiveShadow = o0.receiveShadow; mesh.renderOrder = o0.renderOrder; mesh.layers.mask = o0.layers.mask;
+      mesh.name = 'merged · ' + (o0.material.name || o0.material.type) + ' · ' + list.length; mesh.userData.merged = list.length;
+      root.add(mesh); list.forEach(function (o) { if (o.parent) o.parent.remove(o); }); made++; joined += list.length;
+    });
+    return {meshes: n, joined: joined, made: made};
+  };
   window.REAL3D = R;
 })();
