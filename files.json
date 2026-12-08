@@ -24,6 +24,7 @@
 "index.html",
 "manifest.webmanifest",
 "plan2d.js",
+"real3d-2.1.js",
 "real3d.js",
 "sw.js",
 "three.min.js",

@@ -94,6 +94,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 <h3 style="margin-top:0">Есенина · версия 1.6.0</h3>
 <p id="diag" style="margin:0 0 6px;color:rgba(238,242,247,.62);font-size:12px"></p>
 <p style="margin:0 0 6px;color:rgba(238,242,247,.62)">Нумерация: 1.x.0 — новый этап, 1.0.x — исправления внутри этапа.</p>
+<h3>1.7.1 · 08.12.2026 — исправление</h3><ul><li>Если телефон ещё держит старую копию графического модуля, сайт открывается и без новых функций (раньше 3D не запускалось до обновления)</li></ul>
 <h3>1.7.0 · 08.12.2026 — графика как у «Варских»</h3><ul><li>Документы на модели: значки «Планы» в холле, «Газ» на кухне у колонки, «Паспорт» в прихожей — нажатие открывает документ</li><li>Ламинат — фото настоящего дуба (Poly Haven), у плитки и ламината рельеф швов: блики и тени ложатся по швам</li><li>«День» / «Вечер» — кнопка в «Слоях», выбор запоминается</li><li>Быстрее: неподвижные детали склеены — втрое меньше вызовов отрисовки на кадр; ?perf=1 в адресе — табличка замера</li></ul>
 <h3>1.6.0 · 05.12.2026 — тёмная тема</h3><ul><li>Весь интерфейс — тёмное стекло, как у «Варских», «Берёзовой рощи» и портала «Фабрика»: план при входе, плашка названия, нижняя панель, листы «Комнаты», «Слои» и «Ещё», документы, справка</li><li>План: ночной фон с точечной сеткой, светлые стены и размерные линии, приглушённые тона комнат; светлой темы нет. 3D-сцена не менялась</li></ul>
 <h3>1.5.5 · 05.12.2026 — значок без двойного контура</h3><ul><li>Значок: светлый рисунок на графитово-синем фоне, одна плоскость, как у всех сайтов «me»</li></ul>
@@ -227,10 +228,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-se
 </div>
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
-<script src="real3d.js"></script>
+<script src="real3d-2.1.js"></script>
 <script defer src="plan2d.js"></script>
 <script>
-const APP_VERSION='1.7.0';
+const APP_VERSION='1.7.1';
 // ---------- ДОКУМЕНТЫ (2D) ----------
 // сюда добавляются новые документы: {t:'Название', src:'docs/файл.png'} — каждый станет вкладкой
 const DOC_IC={"plan": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"1.5\"/><path d=\"M4 11h8v9M12 4v4M16 11h4\"/></svg>", "before": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 12a8 8 0 1 0 2.3-5.6L4 9\"/><path d=\"M4 4v5h5M12 8v4l3 2\"/></svg>", "walls": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v12H3zM3 12h18M9 6v6M15 12v6M6 12v6M18 6v6M12 6v6\"/></svg>", "floor": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9l9-5 9 5-9 5z\"/><path d=\"M3 9v6l9 5 9-5V9\"/></svg>", "gas": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z\"/></svg>", "pass": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/><path d=\"M9 18h6\"/></svg>"};
@@ -257,7 +258,7 @@ function fitScreen(){const app=navigator.standalone===true||!matchMedia('(displa
  const gap=Math.max(0,sh-innerHeight);document.documentElement.style.setProperty('--gap',gap+'px');}
 fitScreen();
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(REAL3D.dpr(devicePixelRatio)); REAL3D.attach(renderer);   // 1.4.0: плотность пикселей по пресету; 1.7.0: ?perf=1 — табличка замера
+renderer.setPixelRatio(REAL3D.dpr(devicePixelRatio)); if(REAL3D.attach)REAL3D.attach(renderer);   // 1.4.0: плотность пикселей по пресету; 1.7.0: ?perf=1 — табличка замера
 const VW=()=>wrap.clientWidth||innerWidth, VH=()=>wrap.clientHeight||innerHeight;
 renderer.setSize(VW(),VH());
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -900,7 +901,7 @@ function setNight(on){hemi.intensity=on?0.07:0.18;sun.intensity=on?0.0:1.6;sun.c
 // тонкий рельеф и износ поверхностей, мягкий свет комнаты вместо плоской заливки, затенение в углах, отрисовка только по движению
 let ENVK=0.32;const envMats=[];
 // 1.7.0: склейка неподвижных деталей — около 530 вызовов отрисовки на кадр становится втрое меньше; опоры стола (меняются кнопкой) не трогаются
-window.__esMerge=REAL3D.merge(root,{skip:o=>o===legsG});
+if(REAL3D.merge)window.__esMerge=REAL3D.merge(root,{skip:o=>o===legsG});   // 1.7.1: старая копия real3d из кэша — без склейки, но сайт работает
 if(/[?&]perf=1/.test(location.search))window.__es3d={camera,controls,scene,renderer,root};
 scene.environment=REAL3D.roomEnv(renderer);
 REAL3D.tune(scene,{srgb:true,white:0.78,skip:m=>m===glowM});
@@ -910,7 +911,7 @@ REAL3D.onChange(p=>{renderer.setPixelRatio(REAL3D.dpr(devicePixelRatio));rendere
 let NIGHT=true;try{NIGHT=localStorage.getItem('esenina.light')!=='day';}catch(e){}
 setNight(NIGHT); // 1.7.0: «День» / «Вечер» — кнопка в «Слоях», выбор запоминается; по умолчанию вечер, как было
 // 1.7.0: фото-ламинат (Poly Haven, CC0) вместо нарисованного — догружается из общего пакета «me» после первого кадра; нет пакета — остаётся прежний
-REAL3D.idle(()=>{if(!REAL3D.assetBase)return;REAL3D.texSet('laminate',8).then(s=>{const L=[];scene.traverse(o=>{if(o.material&&o.material.userData&&o.material.userData.tex==='oak'&&!L.includes(o.material))L.push(o.material);});
+if(REAL3D.idle)REAL3D.idle(()=>{if(!REAL3D.assetBase||!REAL3D.texSet)return;REAL3D.texSet('laminate',8).then(s=>{const L=[];scene.traverse(o=>{if(o.material&&o.material.userData&&o.material.userData.tex==='oak'&&!L.includes(o.material))L.push(o.material);});
  L.forEach(m=>{const r=m.map.repeat;REAL3D.dress(m,s,{rx:r.x*0.4/1.7,ry:r.y*0.2/1.7,tint:'#cfae86',rough:0.62,normal:0.6});m.userData.envK=1;});renderer.shadowMap.needsUpdate=true;kick(30);}).catch(()=>{});},700);
 const $=id=>document.getElementById(id);
 const PINS=[{t:'Планы',d:0,n:4,x:4300,z:5000,y:2.2},{t:'Газ',d:4,n:6,x:700,z:9075,y:2.3},{t:'Паспорт',d:5,n:7,x:8300,z:7600,y:2.2}];
