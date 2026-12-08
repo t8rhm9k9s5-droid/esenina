@@ -913,7 +913,7 @@ const ao=REAL3D.ao(renderer,scene,camera,{radius:0.32,intensity:1.1,maxDist:22,r
 REAL3D.onChange(p=>{renderer.setPixelRatio(REAL3D.dpr(devicePixelRatio));renderer.setSize(VW(),VH());if(REAL3D.applyShadow(sun,renderer))renderer.shadowMap.needsUpdate=true;kick();});
 // 1.8.0: модели растений — после первого кадра; краски как у сцены: «Срез», свет дня и вечера
 if(PLANTM)REAL3D.idle(()=>{[['small','plant_small.glb'],['big','plant_big.glb']].forEach(([k,f])=>{const L=PLANTL.filter(p=>p[4]===k);if(!L.length)return;
- REAL3D.model(f).then(src=>{const g=REAL3D.instances(src,L.map(([x,z,y,s],i)=>({x:x/1000,y:y/1000,z:z/1000,s,ry:i*2.39})),{mat:m=>{clipList.push(m);m.userData.envK=1;envMats.push(m);m.envMapIntensity=ENVK;}});
+ REAL3D.model(f).then(src=>{const g=REAL3D.instances(src,L.map(([x,z,y,s],i)=>({x:x/1000,y:y/1000,z:z/1000,s,ry:i*2.39})),{mat:m=>{if(/pot/i.test(m.name)){m.map=null;m.color.set(0xe8e4dc).convertSRGBToLinear();m.roughness=0.35;m.needsUpdate=true;}clipList.push(m);m.userData.envK=1;envMats.push(m);m.envMapIntensity=ENVK;}}   // горшки белые, как у тебя);
   g.children.forEach(o=>{o.castShadow=true;o.receiveShadow=true;const m=o.material;if(m.alphaTest>0||m.transparent){m.transparent=false;m.alphaTest=m.alphaTest||0.5;m.side=THREE.DoubleSide;}});
   root.add(g);applyCut();renderer.shadowMap.needsUpdate=true;kick(30);}).catch(()=>{});});},500);
 let NIGHT=true;try{NIGHT=localStorage.getItem('esenina.light')!=='day';}catch(e){}
